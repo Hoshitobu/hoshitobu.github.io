@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hoshitobu.github.io/hoshitobu-survey/sitemap.xml
