@@ -27,6 +27,10 @@ WEBSITE = (
     "</script>"
 )
 
+ICONS = "\n".join(
+    f'<link rel="icon" href="/icon-{s}.png" sizes="{s}x{s}" type="image/png">' for s in (48, 96, 144)
+)
+
 
 def main() -> None:
     req = urllib.request.Request(SRC, headers={"Cache-Control": "no-cache"})
@@ -41,9 +45,13 @@ def main() -> None:
     html, n_og = re.subn(r'<meta property="og:url" content="[^"]*">',
                          f'<meta property="og:url" content="{ROOT}">', html, count=1)
     html, n_ld = re.subn(r"</head>", WEBSITE + "\n</head>", html, count=1)
+    # 検索結果のアイコン（Google は一番上のページのアイコンを使う）：YouTube・X と同じ夕焼けの絵。
+    # 48 の倍数の PNG にする。今のサイトのページのアイコン（星の SVG）はそのまま。
+    html, n_ic = re.subn(r'<link rel="icon"[^>]*>\n?', "", html)
+    html = html.replace('<link rel="apple-touch-icon"', ICONS + '\n<link rel="apple-touch-icon"', 1)
 
-    if (n_head, n_can, n_og, n_ld) != (1, 1, 1, 1):
-        sys.exit(f"置きかえの数が合わない：head={n_head} canonical={n_can} og:url={n_og} ld={n_ld}")
+    if (n_head, n_can, n_og, n_ld) != (1, 1, 1, 1) or n_ic == 0 or ICONS not in html:
+        sys.exit(f"置きかえの数が合わない：head={n_head} canonical={n_can} og:url={n_og} ld={n_ld} icon={n_ic}")
 
     OUT.write_text(html, encoding="utf-8", newline="\n")
     print(f"wrote {OUT} ({len(html)} chars)")
